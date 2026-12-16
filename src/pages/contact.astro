@@ -1,0 +1,330 @@
+---
+import BaseHead from '../components/BaseHead.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import { SITE_TITLE } from '../consts';
+
+// Web3Forms のアクセスキー（受け取り先メールに紐づく公開用キー）。
+// コードには直書きせず、ビルド時の環境変数から読む。
+// ローカル: .env / 本番: Cloudflare Pages の環境変数に PUBLIC_WEB3FORMS_ACCESS_KEY を設定する。
+const accessKey = import.meta.env.PUBLIC_WEB3FORMS_ACCESS_KEY ?? '';
+const formReady = accessKey.length > 0;
+---
+
+<!doctype html>
+<html lang="ja">
+  <head>
+    <BaseHead
+      title={`お問い合わせ | ${SITE_TITLE}`}
+      description="業務自動化（CSV集計・領収書整理・定期レポート）とLP制作のご相談窓口です。"
+    />
+    <style>
+      .contact-wrap {
+        width: 720px;
+        max-width: calc(100% - 2em);
+        margin: 0 auto;
+        padding: 3em 1em 4em;
+      }
+      .contact-wrap h1 {
+        font-size: 2rem;
+        margin-bottom: 1.2rem;
+      }
+      .contact-lead {
+        padding: 1.4rem 1.6rem;
+        background: rgb(var(--navy2));
+        border: 0.5px solid rgba(200, 168, 75, 0.3);
+        border-radius: 12px;
+        margin-bottom: 2.2rem;
+        font-size: 1rem;
+      }
+      .contact-lead p {
+        margin: 0;
+      }
+      .contact-form {
+        display: flex;
+        flex-direction: column;
+        gap: 1.4rem;
+      }
+      .contact-form[hidden] {
+        display: none;
+      }
+      .field label {
+        display: block;
+        font-size: 0.95rem;
+        margin-bottom: 0.4rem;
+        color: rgb(var(--white));
+      }
+      .badge {
+        display: inline-block;
+        margin-left: 0.5em;
+        padding: 0 0.5em;
+        font-size: 0.72rem;
+        border-radius: 4px;
+        vertical-align: middle;
+      }
+      .badge-required {
+        background: rgba(200, 168, 75, 0.2);
+        color: var(--gold);
+        border: 0.5px solid var(--gold);
+      }
+      .badge-optional {
+        color: rgb(var(--gray));
+        border: 0.5px solid rgba(120, 154, 184, 0.6);
+      }
+      .field input[type='text'],
+      .field input[type='email'],
+      .field select,
+      .field textarea {
+        box-sizing: border-box;
+        width: 100%;
+        padding: 0.7em 0.8em;
+        font-size: 16px; /* iOSのズーム防止 */
+        font-family: inherit;
+        color: rgb(var(--white));
+        background: rgba(255, 255, 255, 0.04);
+        border: 0.5px solid rgba(200, 168, 75, 0.4);
+        border-radius: 8px;
+      }
+      .field textarea {
+        min-height: 12em;
+        resize: vertical;
+        line-height: 1.6;
+      }
+      .field select option {
+        color: #1a2a4a;
+      }
+      .field input:focus,
+      .field select:focus,
+      .field textarea:focus {
+        outline: none;
+        border-color: var(--gold);
+        box-shadow: 0 0 0 2px rgba(200, 168, 75, 0.25);
+      }
+      .field-error {
+        display: none;
+        margin: 0.35rem 0 0;
+        font-size: 0.85rem;
+        color: #f0a0a0;
+      }
+      .field.invalid .field-error {
+        display: block;
+      }
+      .field.invalid input,
+      .field.invalid textarea {
+        border-color: #f0a0a0;
+      }
+      /* スパム対策（honeypot）：人には見えない欄。ボットだけが埋める */
+      .hp {
+        position: absolute !important;
+        left: -9999px;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+      }
+      .submit-btn {
+        align-self: flex-start;
+        padding: 0.7em 2.2em;
+        font-size: 1rem;
+        font-family: inherit;
+        color: rgb(var(--navy));
+        background: var(--gold);
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: background 0.2s;
+      }
+      .submit-btn:hover {
+        background: var(--accent-dark);
+      }
+      .submit-btn:disabled {
+        opacity: 0.6;
+        cursor: wait;
+      }
+      .form-status {
+        padding: 1.2rem 1.4rem;
+        border-radius: 10px;
+        font-size: 1rem;
+      }
+      .form-status[hidden] {
+        display: none;
+      }
+      .form-status.success {
+        background: rgba(200, 168, 75, 0.12);
+        border: 0.5px solid var(--gold);
+      }
+      .form-status.error {
+        background: rgba(240, 160, 160, 0.1);
+        border: 0.5px solid #f0a0a0;
+      }
+      .form-status p {
+        margin: 0;
+      }
+      .privacy-note {
+        font-size: 0.82rem;
+        color: rgb(var(--gray));
+        margin: 0;
+      }
+      @media (max-width: 720px) {
+        .contact-wrap {
+          padding: 2em 0.5em 3em;
+        }
+        .contact-wrap h1 {
+          font-size: 1.6rem;
+        }
+        .contact-lead {
+          padding: 1.1rem 1.1rem;
+        }
+        .submit-btn {
+          align-self: stretch;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <Header />
+    <main class="contact-wrap">
+      <h1>お問い合わせ</h1>
+
+      <div class="contact-lead">
+        <p>
+          業務自動化（CSV集計・領収書整理・定期レポート）とLP制作のご相談を受け付けています。どんな手作業に月何時間かかっているか、今使っている道具（Excel／スプレッドシート／会計ソフトなど）、いつまでに使いたいか。この3つを書いていただけると、初回の返信で進め方と概算をお出しできます。
+        </p>
+      </div>
+
+      {formReady ? (
+        <>
+          <form
+            id="contact-form"
+            class="contact-form"
+            action="https://api.web3forms.com/submit"
+            method="POST"
+            novalidate
+          >
+            <input type="hidden" name="access_key" value={accessKey} />
+            <input type="hidden" name="subject" value="【MYfavorite_log】お問い合わせが届きました" />
+            <input type="hidden" name="from_name" value="MYfavorite_log お問い合わせフォーム" />
+
+            <!-- honeypot：見えない欄。チェックが入っていたら Web3Forms 側で破棄される -->
+            <div class="hp" aria-hidden="true">
+              <label>ここは空のままにしてください<input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" /></label>
+            </div>
+
+            <div class="field">
+              <label for="cf-name">お名前<span class="badge badge-required">必須</span></label>
+              <input id="cf-name" type="text" name="name" required autocomplete="name" maxlength="100" />
+              <p class="field-error">お名前を入力してください。</p>
+            </div>
+
+            <div class="field">
+              <label for="cf-email">メールアドレス<span class="badge badge-required">必須</span></label>
+              <input id="cf-email" type="email" name="email" required autocomplete="email" inputmode="email" maxlength="254" />
+              <p class="field-error">メールアドレスの形式で入力してください（例：name@example.com）。</p>
+            </div>
+
+            <div class="field">
+              <label for="cf-message">相談内容<span class="badge badge-required">必須</span></label>
+              <textarea
+                id="cf-message"
+                name="message"
+                required
+                maxlength="5000"
+                placeholder="例）毎月、3つの広告管理画面からCSVを落としてExcelで集計しています。月8時間ほど。来月末までに自動化したいです。"
+              ></textarea>
+              <p class="field-error">相談内容を入力してください。</p>
+            </div>
+
+            <div class="field">
+              <label for="cf-source">何を見て知りましたか<span class="badge badge-optional">任意</span></label>
+              <select id="cf-source" name="source">
+                <option value="">選択してください</option>
+                <option value="note">note</option>
+                <option value="ブログ">ブログ</option>
+                <option value="紹介">紹介</option>
+                <option value="その他">その他</option>
+              </select>
+            </div>
+
+            <button type="submit" class="submit-btn">送信する</button>
+            <p class="privacy-note">いただいた情報は、ご相談への返信にのみ使います。</p>
+          </form>
+
+          <div id="form-success" class="form-status success" role="status" hidden>
+            <p>送信しました。2〜3日以内に返信します。</p>
+          </div>
+          <div id="form-error" class="form-status error" role="alert" hidden>
+            <p>送信できませんでした。時間をおいてもう一度お試しください。</p>
+          </div>
+        </>
+      ) : (
+        <div class="form-status error">
+          <p>お問い合わせフォームは準備中です。</p>
+        </div>
+      )}
+    </main>
+    <Footer />
+
+    <script>
+      const form = document.getElementById('contact-form') as HTMLFormElement | null;
+      const success = document.getElementById('form-success');
+      const failure = document.getElementById('form-error');
+
+      if (form && success && failure) {
+        const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+        const validate = () => {
+          let ok = true;
+          form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[required]').forEach((el) => {
+            const value = el.value.trim();
+            const valid = el.type === 'email' ? emailPattern.test(value) : value.length > 0;
+            el.closest('.field')?.classList.toggle('invalid', !valid);
+            if (!valid && ok) {
+              el.focus();
+              ok = false;
+            }
+          });
+          return ok;
+        };
+
+        form.addEventListener('submit', async (event) => {
+          event.preventDefault();
+          failure.hidden = true;
+          if (!validate()) return;
+
+          const button = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+          if (button) {
+            button.disabled = true;
+            button.textContent = '送信中…';
+          }
+
+          try {
+            const response = await fetch(form.action, {
+              method: 'POST',
+              headers: { Accept: 'application/json' },
+              body: new FormData(form),
+            });
+            const result = await response.json().catch(() => ({ success: false }));
+            if (response.ok && result.success) {
+              form.hidden = true;
+              success.hidden = false;
+              success.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              return;
+            }
+            throw new Error(result.message ?? `HTTP ${response.status}`);
+          } catch (error) {
+            console.error('contact form:', error);
+            failure.hidden = false;
+          } finally {
+            if (button) {
+              button.disabled = false;
+              button.textContent = '送信する';
+            }
+          }
+        });
+
+        form.querySelectorAll('[required]').forEach((el) => {
+          el.addEventListener('input', () => el.closest('.field')?.classList.remove('invalid'));
+        });
+      }
+    </script>
+  </body>
+</html>

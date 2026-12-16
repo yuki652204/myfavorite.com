@@ -10,6 +10,7 @@ import HeaderLink from './HeaderLink.astro';
 			<HeaderLink href="/">Home</HeaderLink>
 			<HeaderLink href="/blog">Blog</HeaderLink>
 			<HeaderLink href="/about">About</HeaderLink>
+			<HeaderLink href="/contact">お問い合わせ</HeaderLink>
 		</div>
 	</nav>
 </header>
@@ -31,8 +32,19 @@ import HeaderLink from './HeaderLink.astro';
 	}
 	nav {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
 		justify-content: space-between;
+	}
+	.internal-links {
+		display: flex;
+		flex-wrap: wrap;
+	}
+	@media (max-width: 480px) {
+		nav a {
+			padding: 0.8em 0.4em;
+			font-size: 0.9em;
+		}
 	}
 	nav a {
 		padding: 1em 0.5em;
